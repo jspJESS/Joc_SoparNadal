@@ -389,7 +389,7 @@ begin
   perform public._assert_admin(p_pin);
 
   if coalesce(p_reset_completed, true) then
-    delete from public.assignments;
+    delete from public.assignments where id is not null;
     for v_item in select * from jsonb_array_elements(p_items)
     loop
       insert into public.assignments (player_id, mission_id, mission_text, slot_index, completed, completed_at)
@@ -467,13 +467,15 @@ begin
   perform public._assert_admin(p_pin);
   update public.assignments
      set completed = false,
-         completed_at = null;
+         completed_at = null
+   where id is not null;
 
   if coalesce(p_clear_aliases, false) then
     update public.players
        set alias = null,
            accepted_rules = false,
-           last_seen_at = null;
+           last_seen_at = null
+     where id is not null;
   end if;
 
   return public.admin_dashboard(p_pin);

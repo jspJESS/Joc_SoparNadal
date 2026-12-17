@@ -507,14 +507,28 @@ els.settingsForm.addEventListener('submit', async (e) => {
 
 els.btnResetChecks.addEventListener('click', async () => {
   if (!window.confirm('Segur que vols posar tots els checks a 0 (mantenint els noms)?')) return;
-  dashboard = await db.adminResetProgress(currentPin, false);
-  renderAll();
+  els.settingsMsg.classList.add('hidden');
+  try {
+    dashboard = await db.adminResetProgress(currentPin, false);
+    renderAll();
+    els.settingsMsg.textContent = '✓ S’han reiniciat tots els checks a 0.';
+    els.settingsMsg.classList.remove('hidden');
+  } catch (err) {
+    window.alert(`Error reiniciant checks: ${err.message}`);
+  }
 });
 
 els.btnResetAll.addEventListener('click', async () => {
   if (!window.confirm('Segur que vols posar tots els checks a 0 i esborrar tots els noms/àlies?')) return;
-  dashboard = await db.adminResetProgress(currentPin, true);
-  renderAll();
+  els.settingsMsg.classList.add('hidden');
+  try {
+    dashboard = await db.adminResetProgress(currentPin, true);
+    renderAll();
+    els.settingsMsg.textContent = '✓ Partida reiniciada: checks a 0 i noms esborrats.';
+    els.settingsMsg.classList.remove('hidden');
+  } catch (err) {
+    window.alert(`Error reiniciant partida: ${err.message}`);
+  }
 });
 
 // Auto-login si ja hi havia PIN a la sessió
