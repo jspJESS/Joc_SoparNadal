@@ -1,0 +1,804 @@
+:root {
+  --bg-night: #0c1f17;
+  --bg-pine: #133124;
+  --bg-card: #fffaf2;
+  --bg-card-soft: #f5ecdc;
+  --crimson: #b91c2e;
+  --crimson-dark: #881220;
+  --gold: #d9a441;
+  --gold-light: #f6dc9c;
+  --pine-accent: #1e563c;
+  --pine-soft: #e6f2eb;
+  --text-dark: #1d241f;
+  --text-muted: #5c665f;
+  --text-light: #fdf9f0;
+  --border-gold: rgba(217, 164, 65, 0.45);
+  --shadow-lg: 0 20px 45px rgba(4, 15, 10, 0.45);
+  --shadow-sm: 0 6px 18px rgba(4, 15, 10, 0.16);
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text-dark);
+  background: radial-gradient(circle at top right, #1d4a35 0%, var(--bg-pine) 35%, var(--bg-night) 100%);
+  background-attachment: fixed;
+}
+
+body {
+  padding: max(16px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Neus subtils de fons */
+.snow-layer {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.snowflake {
+  position: fixed;
+  top: -10vh;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 14px;
+  user-select: none;
+  animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10vh) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  85% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(115vh) translateX(24px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    display: none;
+  }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.container-wide {
+  max-width: 980px;
+}
+
+/* Garland / decoració superior */
+.garland {
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  font-weight: 700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.demo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(217, 164, 65, 0.2);
+  border: 1px solid rgba(246, 220, 156, 0.45);
+  color: var(--gold-light);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Targeta principal estil pergamí nadalenc */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-xl);
+  border: 2px solid var(--border-gold);
+  box-shadow: var(--shadow-lg);
+  padding: 22px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--crimson),
+    var(--crimson) 12px,
+    #ffffff 12px,
+    #ffffff 24px,
+    var(--pine-accent) 24px,
+    var(--pine-accent) 36px
+  );
+}
+
+.card-header {
+  text-align: center;
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+.badge-secret {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fdebec;
+  color: var(--crimson-dark);
+  border: 1px solid rgba(185, 28, 46, 0.25);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.hero-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 27px;
+  color: var(--crimson-dark);
+  margin-top: 12px;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Llista de normes */
+.rules-list {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 22px;
+  display: grid;
+  gap: 12px;
+}
+
+.rule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg-card-soft);
+  border: 1px solid rgba(217, 164, 65, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 13px 14px;
+}
+
+.rule-num {
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(136, 18, 32, 0.28);
+}
+
+.rule-text {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text-dark);
+  font-weight: 500;
+}
+
+/* Form controls */
+.field {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pine-accent);
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  border: 2px solid #dfd3bd;
+  background: #ffffff;
+  color: var(--text-dark);
+  font-size: 16px;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--crimson);
+  box-shadow: 0 0 0 3px rgba(185, 28, 46, 0.14);
+}
+
+/* Botons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(136, 18, 32, 0.35);
+}
+
+.btn-pine {
+  background: linear-gradient(135deg, var(--pine-accent), #133b28);
+  color: #ffffff;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #e7b54f, #c48b24);
+  color: #1d241f;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1.5px solid #d5c8b0;
+  color: var(--text-dark);
+  padding: 9px 13px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.btn-danger {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+
+.btn-sm {
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+
+/* Barra superior del jugador */
+.player-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.player-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.seat-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold), #b98223);
+  color: #1d241f;
+  font-weight: 900;
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.player-name {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--text-dark);
+}
+
+.player-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Barres de progrés */
+.progress-stack {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.progress-box {
+  background: var(--bg-card-soft);
+  border: 1px solid rgba(217, 164, 65, 0.35);
+  border-radius: var(--radius-md);
+  padding: 12px 13px;
+}
+
+.progress-box-group {
+  background: #f0f7f3;
+  border-color: rgba(30, 86, 60, 0.25);
+}
+
+.progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.progress-track {
+  position: relative;
+  height: 12px;
+  background: rgba(0, 0, 0, 0.09);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--crimson), #e5484d, var(--gold));
+  transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.progress-fill-green {
+  background: linear-gradient(90deg, #1b5e3d, #2e8b57, var(--gold));
+}
+
+.target-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--crimson-dark);
+  opacity: 0.7;
+}
+
+/* Tarjetes de missió */
+.missions-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.mission-card {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  background: #ffffff;
+  border: 2px solid #e6dac4;
+  border-radius: var(--radius-lg);
+  padding: 15px 14px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.mission-card:active {
+  transform: scale(0.99);
+}
+
+.mission-card.is-done {
+  background: var(--pine-soft);
+  border-color: #2c7a56;
+  box-shadow: 0 6px 16px rgba(30, 86, 60, 0.15);
+}
+
+.mission-check {
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 2.5px solid #c9b99a;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 900;
+  color: #fff;
+  margin-top: 2px;
+  transition: all 0.2s ease;
+}
+
+.mission-card.is-done .mission-check {
+  background: #1e6b47;
+  border-color: #1e6b47;
+}
+
+.mission-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.mission-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--crimson);
+  margin-bottom: 4px;
+}
+
+.mission-card.is-done .mission-tag {
+  color: #1e6b47;
+}
+
+.mission-title {
+  font-size: 15.5px;
+  line-height: 1.42;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.mission-card.is-done .mission-title {
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+
+.mission-status-line {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Banner de premi 95% (xupitos!) */
+.surprise-banner {
+  margin-top: 18px;
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #8b1020 0%, #b91c2e 50%, #c88d21 100%);
+  color: #ffffff;
+  border: 2px solid var(--gold-light);
+  box-shadow: 0 12px 30px rgba(136, 18, 32, 0.42);
+  animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surprise-emoji {
+  font-size: 36px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.surprise-headline {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Estat de guardat / peu */
+.save-footer {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.save-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  color: #1e6b47;
+}
+
+.save-pill.is-saving {
+  color: #9a6700;
+}
+
+.save-pill.is-error {
+  color: var(--crimson);
+}
+
+/* Tabs & Admin */
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.tab-btn {
+  flex: 1 1 110px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #dfd3bd;
+  background: var(--bg-card-soft);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-dark);
+  cursor: pointer;
+}
+
+.tab-btn.is-active {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #ffffff;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.kpi-box {
+  background: var(--bg-card-soft);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  border: 1px solid rgba(217, 164, 65, 0.35);
+}
+
+.kpi-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--crimson-dark);
+  margin-top: 4px;
+}
+
+.diner-list {
+  display: grid;
+  gap: 12px;
+}
+
+.diner-card {
+  background: #ffffff;
+  border: 1.5px solid #e4d8c3;
+  border-radius: var(--radius-lg);
+  padding: 14px;
+}
+
+.diner-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.diner-missions {
+  display: grid;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.diner-mission-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  background: var(--bg-card-soft);
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+.diner-mission-row.is-done {
+  background: var(--pine-soft);
+}
+
+.mission-admin-item {
+  background: #ffffff;
+  border: 1.5px solid #e4d8c3;
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.mission-admin-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.small-num {
+  width: 84px;
+  padding: 8px 10px;
+}
+
+.alert {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+
+.alert-info {
+  background: #eef6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+}
+
+.alert-warn {
+  background: #fff8e6;
+  border: 1px solid #f5d078;
+  color: #784b00;
+}
+
+.alert-err {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+/* QR Grid & Impressió */
+.qr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.qr-card {
+  background: #ffffff;
+  border: 2px dashed var(--crimson);
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  break-inside: avoid;
+}
+
+.qr-card canvas,
+.qr-card img {
+  width: 160px;
+  height: 160px;
+  display: block;
+}
+
+.qr-seat {
+  font-weight: 900;
+  color: var(--crimson-dark);
+  font-size: 16px;
+}
+
+.qr-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.qr-url {
+  font-size: 10px;
+  color: #7a837d;
+  word-break: break-all;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Estils d'impressió neta per retallar les 10 targetes QR */
+@media print {
+  body {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+  .snow-layer,
+  .no-print {
+    display: none !important;
+  }
+  .container,
+  .container-wide {
+    max-width: 100% !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .card::before {
+    display: none !important;
+  }
+  .qr-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+  .qr-card {
+    border: 1.5px dashed #881220 !important;
+    padding: 12px !important;
+  }
+}

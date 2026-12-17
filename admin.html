@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c1f17" />
+    <title>Panell d'Organitzador · Sopar de Nadal</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  </head>
+  <body>
+    <main class="container container-wide">
+      <div class="garland no-print">
+        <span>🎄 Panell d'Organitzador · Sopar de Nadal 🎄</span>
+        <span id="admin-mode-badge" class="demo-pill hidden">Mode Demo Local</span>
+      </div>
+
+      <!-- Accés per PIN -->
+      <section id="admin-login" class="card" style="max-width: 440px; margin: 0 auto">
+        <div class="card-header">
+          <span class="badge-secret">🔐 Accés privat</span>
+          <h1 class="hero-title">Panell de Control</h1>
+          <p class="subtitle">
+            Introdueix el PIN d'organitzador per veure el progrés en directe, editar missions i imprimir els 10 QRs.
+          </p>
+        </div>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="pin-input">PIN d'administrador</label>
+            <input
+              id="pin-input"
+              class="input"
+              type="password"
+              inputmode="numeric"
+              placeholder="PIN per defecte: 2026"
+              required
+            />
+          </div>
+          <div id="login-error" class="alert alert-err hidden"></div>
+          <button id="btn-login" type="submit" class="btn btn-primary">Entrar al panell</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 14px">
+          <a href="./index.html" class="btn btn-ghost btn-sm">← Tornar a l'inici</a>
+        </div>
+      </section>
+
+      <!-- Panell principal -->
+      <section id="admin-panel" class="card hidden">
+        <div class="player-topbar no-print">
+          <div>
+            <h1 class="hero-title" style="margin-top: 0; font-size: 24px">Control de la Missió Secreta</h1>
+            <div class="subtitle" id="cloud-status-line">Connectat</div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button id="btn-refresh" type="button" class="btn btn-ghost btn-sm">🔄 Actualitzar</button>
+            <button id="btn-logout" type="button" class="btn btn-ghost btn-sm">Sortir</button>
+          </div>
+        </div>
+
+        <div class="tabs no-print">
+          <button type="button" class="tab-btn is-active" data-tab="progress">📊 Progrés</button>
+          <button type="button" class="tab-btn" data-tab="missions">📝 Missions i Repartiment</button>
+          <button type="button" class="tab-btn" data-tab="qrs">🖨️ Imprimir 10 QRs</button>
+          <button type="button" class="tab-btn" data-tab="settings">⚙️ Configuració</button>
+        </div>
+
+        <!-- TAB 1: PROGRÉS EN DIRECTE -->
+        <div id="tab-progress" class="tab-content">
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Missions completades</div>
+              <div id="kpi-completed" class="kpi-value">0 / 30</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Progrés global</div>
+              <div id="kpi-percent" class="kpi-value">0%</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Premi (Meta <span id="kpi-target">95</span>%)</div>
+              <div id="kpi-status" class="kpi-value" style="font-size: 17px">En curs</div>
+            </div>
+          </div>
+
+          <div class="progress-box progress-box-group" style="margin-bottom: 16px">
+            <div class="progress-row">
+              <span>🥂 Progrés col·lectiu cap als xupitos</span>
+              <span id="admin-global-label">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="admin-global-fill" class="progress-fill progress-fill-green" style="width: 0%"></div>
+              <div id="admin-target-marker" class="target-marker" style="left: 95%"></div>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 10px; flex-wrap: wrap">
+            <strong>Els 10 comensals</strong>
+            <label style="font-size: 13px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer">
+              <input id="auto-refresh-toggle" type="checkbox" checked />
+              Actualització automàtica (cada 6s)
+            </label>
+          </div>
+
+          <div id="diners-list" class="diner-list"></div>
+        </div>
+
+        <!-- TAB 2: MISSIONS I REPARTIMENT -->
+        <div id="tab-missions" class="tab-content hidden">
+          <div class="alert alert-info">
+            Posa <strong>0</strong> a «Vegades entre les 10 targetes» si vols que la missió entri al sorteig aleatori per omplir buits, o un número concret (<strong>1 a 10</strong>) perquè surti exactament aquell nombre de vegades en comensals diferents.
+          </div>
+
+          <form id="mission-form" class="diner-card" style="margin-bottom: 16px">
+            <h3 id="mission-form-title" style="margin-bottom: 12px; color: var(--crimson-dark)">
+              ➕ Afegir nova missió secreta
+            </h3>
+            <input id="mission-edit-id" type="hidden" />
+            <div class="field">
+              <label for="mission-title-input">Frase / descripció de la missió</label>
+              <textarea
+                id="mission-title-input"
+                class="textarea"
+                rows="2"
+                placeholder="Ex: Aconsegueix que algú canti amb tu «All I Want for Christmas Is You» de Mariah Carey."
+                required
+              ></textarea>
+            </div>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end">
+              <div class="field" style="flex: 1 1 200px; margin-bottom: 0">
+                <label for="mission-repeat-input">Vegades entre les 10 targetes (0 = aleatòria)</label>
+                <input
+                  id="mission-repeat-input"
+                  class="input"
+                  type="number"
+                  min="0"
+                  max="10"
+                  value="0"
+                  required
+                />
+              </div>
+              <label style="display: inline-flex; align-items: center; gap: 8px; padding-bottom: 12px; font-weight: 700">
+                <input id="mission-active-input" type="checkbox" checked />
+                Missió activa
+              </label>
+              <div style="display: flex; gap: 8px; margin-left: auto">
+                <button id="btn-cancel-edit" type="button" class="btn btn-ghost hidden">Cancel·lar</button>
+                <button id="btn-save-mission" type="submit" class="btn btn-pine">Desar missió</button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Generador de repartiment -->
+          <div class="diner-card" style="margin-bottom: 16px; background: var(--bg-card-soft)">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+              <div>
+                <strong style="font-size: 16px">🎲 Repartiment de les 30 cartes (10 comensals × 3)</strong>
+                <div id="distribution-summary" class="subtitle" style="margin-top: 4px"></div>
+              </div>
+              <button id="btn-preview-dist" type="button" class="btn btn-gold">
+                Generar previsualització
+              </button>
+            </div>
+
+            <div id="dist-error" class="alert alert-err hidden" style="margin-top: 12px; margin-bottom: 0"></div>
+
+            <div id="dist-preview-box" class="hidden" style="margin-top: 14px">
+              <div id="dist-preview-list" class="diner-list" style="margin-bottom: 12px"></div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button id="btn-apply-dist-reset" type="button" class="btn btn-primary" style="flex: 1 1 220px">
+                  ✅ Aplicar repartiment (reiniciar checks)
+                </button>
+                <button id="btn-apply-dist-keep" type="button" class="btn btn-pine" style="flex: 1 1 220px">
+                  💾 Aplicar conservant checks coincidents
+                </button>
+                <button id="btn-discard-dist" type="button" class="btn btn-ghost">Descartar</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom: 10px">Llista de missions (<span id="missions-count">0</span>)</h3>
+          <div id="missions-admin-list" class="diner-list"></div>
+        </div>
+
+        <!-- TAB 3: CODIS QR -->
+        <div id="tab-qrs" class="tab-content hidden">
+          <div class="no-print" style="margin-bottom: 16px">
+            <div class="alert alert-info">
+              Pots imprimir aquests <strong>10 QRs</strong> i repartir-los abans de començar el sopar. Si un convidat tanca el navegador o apaga el mòbil, només cal que torni a escanejar el seu QR i ho recuperarà tot.
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end">
+              <div class="field" style="flex: 1 1 280px; margin-bottom: 0">
+                <label for="qr-base-url">URL base pública del joc (per als QRs)</label>
+                <input id="qr-base-url" class="input" type="url" />
+              </div>
+              <button id="btn-rebuild-qrs" type="button" class="btn btn-ghost">Actualitzar QRs</button>
+              <button id="btn-print-qrs" type="button" class="btn btn-primary" style="width: auto">
+                🖨️ Imprimir els 10 QRs
+              </button>
+            </div>
+          </div>
+
+          <div id="qr-grid" class="qr-grid"></div>
+        </div>
+
+        <!-- TAB 4: CONFIGURACIÓ -->
+        <div id="tab-settings" class="tab-content hidden">
+          <form id="settings-form" class="diner-card" style="margin-bottom: 16px">
+            <h3 style="margin-bottom: 12px; color: var(--crimson-dark)">⚙️ Paràmetres del sopar</h3>
+            <div class="field">
+              <label for="setting-target">Percentatge objectiu per desbloquejar la sorpresa (%)</label>
+              <input id="setting-target" class="input" type="number" min="1" max="100" required />
+            </div>
+            <div class="field">
+              <label for="setting-surprise">Missatge de premi en assolir l'objectiu</label>
+              <textarea id="setting-surprise" class="textarea" rows="2" required></textarea>
+            </div>
+            <div class="field">
+              <label for="setting-new-pin">Canviar PIN d'administrador (deixa-ho buit per mantenir l'actual)</label>
+              <input id="setting-new-pin" class="input" type="password" inputmode="numeric" placeholder="Nou PIN" />
+            </div>
+            <div id="settings-msg" class="alert alert-info hidden"></div>
+            <button type="submit" class="btn btn-pine">Desar configuració</button>
+          </form>
+
+          <div class="diner-card">
+            <h3 style="margin-bottom: 8px; color: #991b1b">🧹 Reiniciar partida</h3>
+            <p class="subtitle" style="margin-bottom: 12px">
+              Útil si heu fet proves abans del sopar i voleu deixar tots els marcadors a zero.
+            </p>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <button id="btn-reset-checks" type="button" class="btn btn-ghost">
+                Reiniciar només els checks
+              </button>
+              <button id="btn-reset-all" type="button" class="btn btn-danger">
+                Reiniciar checks i esborrar noms/àlies
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./js/admin.js"></script>
+  </body>
+</html>

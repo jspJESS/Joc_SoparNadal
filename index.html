@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ca">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c1f17" />
+    <title>Shhh! Missió Secreta · Sopar de Nadal</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <div class="garland">
+        <span>🎄 Sopar de Nadal 🎄</span>
+        <span id="mode-badge" class="demo-pill hidden">Mode Demo Local</span>
+      </div>
+
+      <!-- Vista de càrrega -->
+      <section id="view-loading" class="card">
+        <div class="card-header">
+          <span class="badge-secret">🎅 Carregant</span>
+          <h1 class="hero-title">Preparant el teu sobre secret...</h1>
+          <p class="subtitle">Un segon, estem recuperant les teves dades.</p>
+        </div>
+      </section>
+
+      <!-- Vista sense QR o token invàlid -->
+      <section id="view-missing" class="card hidden">
+        <div class="card-header">
+          <span class="badge-secret">🎁 Accés amb QR</span>
+          <h1 class="hero-title">Escaneja el teu QR personal</h1>
+          <p id="missing-msg" class="subtitle">
+            Cada comensal té un codi QR únic a taula. Obre la càmera del mòbil i escaneja el teu per veure les 3 missions secretes.
+          </p>
+        </div>
+
+        <div id="recover-box" class="hidden" style="margin-bottom: 14px">
+          <button id="btn-recover" type="button" class="btn btn-primary">
+            🔄 Recuperar la meva última targeta
+          </button>
+        </div>
+
+        <div id="demo-quick-links" class="hidden" style="margin-top: 16px">
+          <div class="alert alert-warn">
+            <strong>Mode Demo Local actiu:</strong> Pots provar qualsevol dels 10 QRs directament o obrir el panell d'administració.
+          </div>
+          <div id="demo-player-buttons" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px"></div>
+        </div>
+
+        <div style="text-align: center; margin-top: 10px">
+          <a href="./admin.html" class="btn btn-ghost">⚙️ Panell d'organitzador</a>
+        </div>
+      </section>
+
+      <!-- PANTALLA 1: Normes + Nom/Àlies -->
+      <section id="view-rules" class="card hidden">
+        <div class="card-header">
+          <span class="badge-secret">🤫 Comensal #<span id="rules-seat">1</span></span>
+          <h1 class="hero-title">Shhh! Tens una missió secreta!</h1>
+          <p class="subtitle">Llegeix atentament les normes abans de descobrir les teves 3 cartes.</p>
+        </div>
+
+        <ol class="rules-list">
+          <li class="rule-item">
+            <span class="rule-num">1</span>
+            <span class="rule-text">Llegeix la teva targeta sense que ningú ho vegi.</span>
+          </li>
+          <li class="rule-item">
+            <span class="rule-num">2</span>
+            <span class="rule-text">Marca com a feta cada missió que aconsegueixis fer sense que t'enxampin.</span>
+          </li>
+          <li class="rule-item">
+            <span class="rule-num">3</span>
+            <span class="rule-text">Si entre tots arribeu al 95% de tasques fetes, al final del sopar tindreu una sorpresa.</span>
+          </li>
+        </ol>
+
+        <form id="rules-form">
+          <div class="field">
+            <label for="alias-input">Com et dius o quin és el teu àlies?</label>
+            <input
+              id="alias-input"
+              class="input"
+              type="text"
+              maxlength="40"
+              autocomplete="given-name"
+              placeholder="Ex: Marta, El Grinch, Pare Noel..."
+              required
+            />
+          </div>
+          <div id="rules-error" class="alert alert-err hidden"></div>
+          <button id="btn-start" type="submit" class="btn btn-primary">
+            Entesos! Veure les meves missions 🎄
+          </button>
+        </form>
+      </section>
+
+      <!-- PANTALLA 2: Tarjetes amb checklist i barres de progrés -->
+      <section id="view-missions" class="card hidden">
+        <div class="player-topbar">
+          <div class="player-identity">
+            <div class="seat-badge">#<span id="player-seat">1</span></div>
+            <div>
+              <div id="player-alias" class="player-name">Convidat</div>
+              <div class="player-sub">Les teves 3 missions secretes</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 6px">
+            <button id="btn-show-rules" type="button" class="btn btn-ghost btn-sm" title="Veure normes">
+              📜 Normes
+            </button>
+          </div>
+        </div>
+
+        <!-- Barres de progrés -->
+        <div class="progress-stack">
+          <div class="progress-box">
+            <div class="progress-row">
+              <span>🎯 El teu progrés</span>
+              <span id="personal-progress-label">0 / 3</span>
+            </div>
+            <div class="progress-track">
+              <div id="personal-progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="progress-box progress-box-group">
+            <div class="progress-row">
+              <span>🥂 Objectiu comú del sopar</span>
+              <span id="group-progress-label">0% (Meta: 95%)</span>
+            </div>
+            <div class="progress-track">
+              <div id="group-progress-fill" class="progress-fill progress-fill-green" style="width: 0%"></div>
+              <div id="group-target-marker" class="target-marker" style="left: 95%" title="Meta 95%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner celebració 95% -->
+        <div id="surprise-banner" class="surprise-banner hidden" role="status" aria-live="polite">
+          <div class="surprise-emoji">🎉🥂🎄</div>
+          <div id="surprise-text" class="surprise-headline">
+            Enhorabona! El cambrer us convida a una ronda de xupitos!!!
+          </div>
+        </div>
+
+        <!-- Tarjetes de missió -->
+        <div id="missions-list" class="missions-grid" style="margin-top: 16px"></div>
+
+        <div id="player-error" class="alert alert-err hidden" style="margin-top: 14px"></div>
+
+        <div class="save-footer">
+          <span id="save-status" class="save-pill">✓ Desat automàticament</span>
+          <span>Si tanques el mòbil, escaneja el QR i ho recuperaràs tot.</span>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./js/player.js"></script>
+  </body>
+</html>
