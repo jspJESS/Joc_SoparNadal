@@ -36,9 +36,11 @@ const els = {
   missionRepeatInput: document.getElementById('mission-repeat-input'),
   missionActiveInput: document.getElementById('mission-active-input'),
   btnCancelEdit: document.getElementById('btn-cancel-edit'),
+  missionSaveMsg: document.getElementById('mission-save-msg'),
   distributionHeading: document.getElementById('distribution-heading'),
   distSlotsInput: document.getElementById('dist-slots-input'),
   distributionSummary: document.getElementById('distribution-summary'),
+  distPendingWarning: document.getElementById('dist-pending-warning'),
   btnPreviewDist: document.getElementById('btn-preview-dist'),
   distError: document.getElementById('dist-error'),
   distPreviewBox: document.getElementById('dist-preview-box'),
@@ -254,15 +256,41 @@ function updateDistributionSummary() {
 
 function renderMissions() {
   if (!dashboard) return;
-  const { missions } = dashboard;
+  const { missions, players } = dashboard;
   if (document.activeElement !== els.distSlotsInput) {
     els.distSlotsInput.value = String(Number(dashboard.settings?.missions_per_player) || 3);
   }
   updateDistributionSummary();
   els.missionsCount.textContent = String(missions.length);
 
+  // Comptem quantes vegades surt cada missió a les targetes actuals
+  const assignedCounts = new Map();
+  players.forEach((p) => {
+    p.assignments.forEach((a) => {
+      if (a.mission_id != null) {
+        assignedCounts.set(a.mission_id, (assignedCounts.get(a.mission_id) || 0) + 1);
+      }
+    });
+  });
+
+  // Detectem si alguna missió fixa encara no s'ha repartit a les targetes
+  const mismatched = missions.filter(
+    (m) => m.active && m.repeat_count > 0 && (assignedCounts.get(m.id) || 0) !== m.repeat_count
+  );
+  if (mismatched.length > 0) {
+    const first = mismatched[0];
+    const nowCount = assignedCounts.get(first.id) || 0;
+    els.distPendingWarning.textContent = `⚠️ Tens ${mismatched.length} missió/ns fixes pendents d'aplicar a les targetes (p. ex. «${first.title}» demana ${first.repeat_count}× i ara surt ${nowCount}×). Prem «Generar previsualització» i després «Aplicar repartiment».`;
+    els.distPendingWarning.classList.remove('hidden');
+  } else {
+    els.distPendingWarning.classList.add('hidden');
+  }
+
+  // Mostrem les missions noves primer perquè siguin visibles al moment
+  const ordered = [...missions].sort((a, b) => b.id - a.id);
+
   els.missionsAdminList.innerHTML = '';
-  missions.forEach((m) => {
+  ordered.forEach((m) => {
     const item = document.createElement('div');
     item.className = 'mission-admin-item';
 
@@ -275,7 +303,13 @@ function renderMissions() {
     const title = document.createElement('div');
     title.style.fontWeight = '600';
     title.style.opacity = m.active ? '1' : '0.5';
-    title.textContent = m.title;
+    title.textContent = `#${m.id} · ${m.title}`;
+
+    const badgesWrap = document.createElement('div');
+    badgesWrap.style.display = 'flex';
+    badgesWrap.style.gap = '6px';
+    badgesWrap.style.flexWrap = 'wrap';
+    badgesWrap.style.justifyContent = 'flex-end';
 
     const badge = document.createElement('span');
     badge.className = 'badge-secret';
@@ -286,8 +320,18 @@ function renderMissions() {
       ? `Fix: ${m.repeat_count}×`
       : 'Aleatòria';
 
+    const nowCount = assignedCounts.get(m.id) || 0;
+    const assignedBadge = document.createElement('span');
+    assignedBadge.className = 'badge-secret';
+    assignedBadge.style.whiteSpace = 'nowrap';
+    assignedBadge.style.background = nowCount > 0 ? '#e6f2eb' : '#f5ecdc';
+    assignedBadge.style.color = nowCount > 0 ? '#1e563c' : '#5c665f';
+    assignedBadge.textContent = `A les cartes: ${nowCount}×`;
+
+    badgesWrap.appendChild(badge);
+    badgesWrap.appendChild(assignedBadge);
     top.appendChild(title);
-    top.appendChild(badge);
+    top.appendChild(badgesWrap);
 
     const controls = document.createElement('div');
     controls.className = 'mission-admin-controls';
@@ -445,15 +489,23 @@ els.btnCancelEdit.addEventListener('click', resetMissionForm);
 
 els.missionForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  els.missionSaveMsg.classList.add('hidden');
   const idVal = els.missionEditId.value ? Number(els.missionEditId.value) : null;
   const title = els.missionTitleInput.value.trim();
   const repeat_count = Number(els.missionRepeatInput.value) || 0;
   const active = els.missionActiveInput.checked;
 
   if (!title) return;
-  dashboard = await db.adminSaveMission(currentPin, { id: idVal, title, repeat_count, active });
-  resetMissionForm();
-  renderAll();
+  try {
+    dashboard = await db.adminSaveMission(currentPin, { id: idVal, title, repeat_count, active });
+    resetMissionForm();
+    renderAll();
+    els.missionSaveMsg.textContent =
+      '✓ Missió desada! Si vols que entri a les targetes dels convidats, prem «Generar previsualització → Aplicar repartiment» a sota.';
+    els.missionSaveMsg.classList.remove('hidden');
+  } catch (err) {
+    window.alert(`Error desant la missió: ${err.message}`);
+  }
 });
 
 els.distSlotsInput.addEventListener('input', () => {
