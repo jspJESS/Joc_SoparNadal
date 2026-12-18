@@ -85,4 +85,4 @@ Cal servir els fitxers mitjançant un servidor HTTP local perquè el projecte ut
 python -m http.server 8080
 ```
 
-Després obre `http://localhost:8080/` o `http://localhost:8080/admin.html`. Si la configuració de Supabase no és vàlida, l’aplicació utilitza el mode de demostració local, que desa l’estat al `localStorage` del navegador i no el comparteix entre dispositius.
+Després obre `http://localhost:8080/` o `http://localhost:8080/admin.html`. Si la configuració de Supabase no està definida o conté els valors d’exemple, l’aplicació utilitza el mode de demostració local, que desa l’estat al `localStorage` del navegador i no el comparteix entre dispositius.
