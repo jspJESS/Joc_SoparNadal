@@ -27,6 +27,7 @@ const els = {
   btnStart: document.getElementById('btn-start'),
   playerSeat: document.getElementById('player-seat'),
   playerAlias: document.getElementById('player-alias'),
+  playerMissionsSub: document.getElementById('player-missions-sub'),
   btnShowRules: document.getElementById('btn-show-rules'),
   personalLabel: document.getElementById('personal-progress-label'),
   personalFill: document.getElementById('personal-progress-fill'),
@@ -110,6 +111,9 @@ function renderMissions(state) {
 
   // Progrés personal
   const totalPersonal = assignments.length || 3;
+  if (els.playerMissionsSub) {
+    els.playerMissionsSub.textContent = `Les teves ${totalPersonal} missions secretes`;
+  }
   const donePersonal = assignments.filter((a) => a.completed).length;
   const pctPersonal = Math.round((donePersonal / Math.max(1, totalPersonal)) * 100);
   els.personalLabel.textContent = `${donePersonal} / ${totalPersonal} completades`;

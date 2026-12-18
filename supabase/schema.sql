@@ -6,6 +6,7 @@
 create table if not exists public.game_settings (
   id integer primary key check (id = 1),
   target_percent integer not null default 95 check (target_percent >= 1 and target_percent <= 100),
+  missions_per_player integer not null default 3 check (missions_per_player >= 1 and missions_per_player <= 10),
   surprise_text text not null default 'Enhorabona! El cambrer us convida a una ronda de xupitos!!!',
   updated_at timestamptz not null default now()
 );
@@ -38,7 +39,7 @@ create table if not exists public.assignments (
   player_id integer not null references public.players(id) on delete cascade,
   mission_id integer references public.missions(id) on delete set null,
   mission_text text not null,
-  slot_index integer not null check (slot_index >= 1 and slot_index <= 3),
+  slot_index integer not null check (slot_index >= 1 and slot_index <= 10),
   completed boolean not null default false,
   completed_at timestamptz,
   unique (player_id, slot_index)
@@ -255,6 +256,7 @@ begin
   select jsonb_build_object(
     'target_percent', target_percent,
     'surprise_text', surprise_text,
+    'missions_per_player', missions_per_player,
     'updated_at', updated_at
   )
   into v_settings
@@ -385,8 +387,20 @@ set search_path = public
 as $$
 declare
   v_item jsonb;
+  v_max_slot integer;
 begin
   perform public._assert_admin(p_pin);
+
+  select coalesce(max((elem->>'slot_index')::integer), 3)
+    into v_max_slot
+    from jsonb_array_elements(p_items) as elem;
+
+  v_max_slot := greatest(1, least(10, v_max_slot));
+
+  update public.game_settings
+     set missions_per_player = v_max_slot,
+         updated_at = now()
+   where id = 1;
 
   if coalesce(p_reset_completed, true) then
     delete from public.assignments where id is not null;
@@ -403,6 +417,7 @@ begin
       );
     end loop;
   else
+    delete from public.assignments where slot_index > v_max_slot;
     for v_item in select * from jsonb_array_elements(p_items)
     loop
       insert into public.assignments (player_id, mission_id, mission_text, slot_index, completed, completed_at)
@@ -486,7 +501,8 @@ create or replace function public.admin_update_settings(
   p_pin text,
   p_target_percent integer,
   p_surprise_text text,
-  p_new_pin text default null
+  p_new_pin text default null,
+  p_missions_per_player integer default null
 )
 returns jsonb
 language plpgsql
@@ -501,6 +517,7 @@ begin
   update public.game_settings
      set target_percent = greatest(1, least(100, coalesce(p_target_percent, 95))),
          surprise_text = coalesce(nullif(trim(p_surprise_text), ''), surprise_text),
+         missions_per_player = greatest(1, least(10, coalesce(p_missions_per_player, missions_per_player))),
          updated_at = now()
    where id = 1;
 
@@ -528,7 +545,7 @@ grant execute on function public.admin_delete_mission(text, integer) to anon, au
 grant execute on function public.admin_apply_distribution(text, jsonb, boolean) to anon, authenticated;
 grant execute on function public.admin_toggle_assignment(text, integer, boolean) to anon, authenticated;
 grant execute on function public.admin_reset_progress(text, boolean) to anon, authenticated;
-grant execute on function public.admin_update_settings(text, integer, text, text) to anon, authenticated;
+grant execute on function public.admin_update_settings(text, integer, text, text, integer) to anon, authenticated;
 
 -- ============================================================
 -- Dades inicials (idempotent)

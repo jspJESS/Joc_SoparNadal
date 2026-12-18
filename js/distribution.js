@@ -1,12 +1,12 @@
 /**
- * Reparteix 30 missions (3 per comensal entre 10 comensals):
+ * Reparteix missions (N per comensal entre els comensals existents):
  * 1) Col·loca primer les missions actives amb repeat_count > 0 exactament aquell nombre de vegades
  *    en comensals diferents (mai dues vegades la mateixa missió al mateix comensal).
  * 2) Omple els buits restants aleatòriament amb les missions actives disponibles, equilibrant per
  *    minimitzar repeticions innecessàries i evitar duplicats dins la mateixa targeta.
  */
-export function buildDistribution(players, missions) {
-  const SLOTS_PER_PLAYER = 3;
+export function buildDistribution(players, missions, slotsPerPlayer = 3) {
+  const SLOTS_PER_PLAYER = Math.max(1, Math.min(10, Number(slotsPerPlayer) || 3));
   const activeMissions = missions.filter((m) => m.active);
 
   if (activeMissions.length === 0) {

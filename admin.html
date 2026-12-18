@@ -152,10 +152,14 @@
 
           <!-- Generador de repartiment -->
           <div class="diner-card" style="margin-bottom: 16px; background: var(--bg-card-soft)">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
-              <div>
-                <strong style="font-size: 16px">🎲 Repartiment de les 30 cartes (10 comensals × 3)</strong>
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap">
+              <div style="flex: 1 1 260px">
+                <strong id="distribution-heading" style="font-size: 16px">🎲 Repartiment de cartes</strong>
                 <div id="distribution-summary" class="subtitle" style="margin-top: 4px"></div>
+              </div>
+              <div class="field" style="width: 170px; margin-bottom: 0">
+                <label for="dist-slots-input">Missions per comensal</label>
+                <input id="dist-slots-input" class="input" type="number" min="1" max="10" value="3" />
               </div>
               <button id="btn-preview-dist" type="button" class="btn btn-gold">
                 Generar previsualització
@@ -210,6 +214,10 @@
             <div class="field">
               <label for="setting-target">Percentatge objectiu per desbloquejar la sorpresa (%)</label>
               <input id="setting-target" class="input" type="number" min="1" max="100" required />
+            </div>
+            <div class="field">
+              <label for="setting-slots">Missions per comensal (per defecte al repartir)</label>
+              <input id="setting-slots" class="input" type="number" min="1" max="10" required />
             </div>
             <div class="field">
               <label for="setting-surprise">Missatge de premi en assolir l'objectiu</label>

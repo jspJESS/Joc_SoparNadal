@@ -49,6 +49,7 @@ function createInitialDemoState() {
     settings: {
       target_percent: CONFIG.DEFAULT_TARGET_PERCENT,
       surprise_text: CONFIG.DEFAULT_SURPRISE_TEXT,
+      missions_per_player: 3,
       admin_pin: '2026',
     },
     missions,
@@ -113,6 +114,7 @@ function buildDemoDashboard(state) {
     settings: {
       target_percent: state.settings.target_percent,
       surprise_text: state.settings.surprise_text,
+      missions_per_player: state.settings.missions_per_player || 3,
     },
     missions: [...state.missions].sort((a, b) => a.id - b.id),
     players: [...state.players]
@@ -276,6 +278,8 @@ export const db = {
     }
     const state = loadDemo();
     assertDemoPin(state, pin);
+    const maxSlot = items.reduce((mx, it) => Math.max(mx, Number(it.slot_index) || 0), 3);
+    state.settings.missions_per_player = Math.max(1, Math.min(10, maxSlot));
     if (resetCompleted) {
       state.assignments = items.map((item) => ({
         id: state.nextAssignmentId++,
@@ -359,18 +363,25 @@ export const db = {
     return buildDemoDashboard(state);
   },
 
-  async adminUpdateSettings(pin, { target_percent, surprise_text, new_pin = null }) {
+  async adminUpdateSettings(
+    pin,
+    { target_percent, surprise_text, new_pin = null, missions_per_player = null }
+  ) {
     if (isSupabaseConfigured()) {
       return callRpc('admin_update_settings', {
         p_pin: pin,
         p_target_percent: target_percent,
         p_surprise_text: surprise_text,
         p_new_pin: new_pin || null,
+        p_missions_per_player: missions_per_player,
       });
     }
     const state = loadDemo();
     assertDemoPin(state, pin);
     state.settings.target_percent = Math.max(1, Math.min(100, Number(target_percent) || 95));
+    if (missions_per_player != null) {
+      state.settings.missions_per_player = Math.max(1, Math.min(10, Number(missions_per_player) || 3));
+    }
     if (String(surprise_text || '').trim()) {
       state.settings.surprise_text = String(surprise_text).trim();
     }

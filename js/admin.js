@@ -36,6 +36,8 @@ const els = {
   missionRepeatInput: document.getElementById('mission-repeat-input'),
   missionActiveInput: document.getElementById('mission-active-input'),
   btnCancelEdit: document.getElementById('btn-cancel-edit'),
+  distributionHeading: document.getElementById('distribution-heading'),
+  distSlotsInput: document.getElementById('dist-slots-input'),
   distributionSummary: document.getElementById('distribution-summary'),
   btnPreviewDist: document.getElementById('btn-preview-dist'),
   distError: document.getElementById('dist-error'),
@@ -52,6 +54,7 @@ const els = {
   qrGrid: document.getElementById('qr-grid'),
   settingsForm: document.getElementById('settings-form'),
   settingTarget: document.getElementById('setting-target'),
+  settingSlots: document.getElementById('setting-slots'),
   settingSurprise: document.getElementById('setting-surprise'),
   settingNewPin: document.getElementById('setting-new-pin'),
   settingsMsg: document.getElementById('settings-msg'),
@@ -231,14 +234,31 @@ function resetMissionForm() {
   els.btnCancelEdit.classList.add('hidden');
 }
 
+function getSelectedSlotsPerPlayer() {
+  const fromInput = Number(els.distSlotsInput?.value);
+  if (fromInput >= 1 && fromInput <= 10) return fromInput;
+  return Number(dashboard?.settings?.missions_per_player) || 3;
+}
+
+function updateDistributionSummary() {
+  if (!dashboard) return;
+  const slotsPerPlayer = getSelectedSlotsPerPlayer();
+  const totalSlots = (dashboard.players?.length || 10) * slotsPerPlayer;
+  const active = dashboard.missions.filter((m) => m.active);
+  const fixedSum = active.reduce((sum, m) => sum + (Number(m.repeat_count) || 0), 0);
+  const randomLeft = Math.max(0, totalSlots - fixedSum);
+
+  els.distributionHeading.textContent = `🎲 Repartiment de les ${totalSlots} cartes (${dashboard.players.length} comensals × ${slotsPerPlayer})`;
+  els.distributionSummary.textContent = `Actives: ${active.length} · Places fixes demanades: ${fixedSum} / ${totalSlots} · Buits aleatoris: ${randomLeft}`;
+}
+
 function renderMissions() {
   if (!dashboard) return;
   const { missions } = dashboard;
-  const active = missions.filter((m) => m.active);
-  const fixedSum = active.reduce((sum, m) => sum + (Number(m.repeat_count) || 0), 0);
-  const randomLeft = Math.max(0, 30 - fixedSum);
-
-  els.distributionSummary.textContent = `Actives: ${active.length} · Places fixes demanades: ${fixedSum} / 30 · Buits aleatoris: ${randomLeft}`;
+  if (document.activeElement !== els.distSlotsInput) {
+    els.distSlotsInput.value = String(Number(dashboard.settings?.missions_per_player) || 3);
+  }
+  updateDistributionSummary();
   els.missionsCount.textContent = String(missions.length);
 
   els.missionsAdminList.innerHTML = '';
@@ -358,6 +378,7 @@ function renderQrs() {
 function renderSettings() {
   if (!dashboard) return;
   els.settingTarget.value = String(dashboard.settings.target_percent ?? 95);
+  els.settingSlots.value = String(dashboard.settings.missions_per_player ?? 3);
   els.settingSurprise.value = dashboard.settings.surprise_text || CONFIG.DEFAULT_SURPRISE_TEXT;
 }
 
@@ -435,10 +456,17 @@ els.missionForm.addEventListener('submit', async (e) => {
   renderAll();
 });
 
+els.distSlotsInput.addEventListener('input', () => {
+  updateDistributionSummary();
+  pendingDistribution = null;
+  els.distPreviewBox.classList.add('hidden');
+});
+
 els.btnPreviewDist.addEventListener('click', () => {
   els.distError.classList.add('hidden');
   try {
-    pendingDistribution = buildDistribution(dashboard.players, dashboard.missions);
+    const slotsPerPlayer = getSelectedSlotsPerPlayer();
+    pendingDistribution = buildDistribution(dashboard.players, dashboard.missions, slotsPerPlayer);
     els.distPreviewList.innerHTML = '';
     dashboard.players.forEach((p) => {
       const box = document.createElement('div');
@@ -467,10 +495,16 @@ els.btnPreviewDist.addEventListener('click', () => {
 
 async function applyPendingDistribution(resetCompleted) {
   if (!pendingDistribution) return;
-  dashboard = await db.adminApplyDistribution(currentPin, pendingDistribution, resetCompleted);
-  pendingDistribution = null;
-  els.distPreviewBox.classList.add('hidden');
-  renderAll();
+  els.distError.classList.add('hidden');
+  try {
+    dashboard = await db.adminApplyDistribution(currentPin, pendingDistribution, resetCompleted);
+    pendingDistribution = null;
+    els.distPreviewBox.classList.add('hidden');
+    renderAll();
+  } catch (err) {
+    els.distError.textContent = `Error aplicant repartiment: ${err.message}`;
+    els.distError.classList.remove('hidden');
+  }
 }
 
 els.btnApplyDistReset.addEventListener('click', () => applyPendingDistribution(true));
@@ -490,8 +524,10 @@ els.settingsForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   els.settingsMsg.classList.add('hidden');
   const nextPin = els.settingNewPin.value.trim();
+  const nextSlots = Math.max(1, Math.min(10, Number(els.settingSlots.value) || 3));
   dashboard = await db.adminUpdateSettings(currentPin, {
     target_percent: Number(els.settingTarget.value) || 95,
+    missions_per_player: nextSlots,
     surprise_text: els.settingSurprise.value.trim(),
     new_pin: nextPin || null,
   });
