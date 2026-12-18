@@ -86,3 +86,8 @@ python -m http.server 8080
 ```
 
 Després obre `http://localhost:8080/` o `http://localhost:8080/admin.html`. Si la configuració de Supabase no està definida o conté els valors d’exemple, l’aplicació utilitza el mode de demostració local, que desa l’estat al `localStorage` del navegador i no el comparteix entre dispositius.
+
+
+## Panell configuració admin
+
+[Panell Administrador](https://missio-sopar-nadal.vercel.app/admin.html).
